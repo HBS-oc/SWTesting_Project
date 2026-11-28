@@ -23,7 +23,9 @@ since it shows areas of data such as response time, throughput and error rate.
 
 ## Team organisation and Git workflow
 Hamad: Performance testing       APP, USR, POS
+
 Yyan: Unit testing               APP, USR, POS
+
 Saeed: Integration testing       APP, USR, POS
 
 Git Workflow: Each member will contribute their findings and document them in the form of github issues
