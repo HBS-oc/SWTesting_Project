@@ -21,4 +21,15 @@ A spreadsheet `docs/test-cases.xlsx` may replace this file. At least 10 test cas
 
 | Requirement | Test cases | Automated tests | Issues found | Covered? |
 | --- | --- | --- | --- | --- |
+| USR-01 | TC-USR-001, TC-USR-002 | --- | --- | Yes |
+| POS-04 | TC-POS-001 | --- | --- | Yes |
+| POS-06 | TC-POS-002, TC-POS-003, TC-POS-004 | --- | --- | Yes |
+| APP-01 | TC-APP-001 | --- | --- | Yes |
+| APP-04 | TC-APP-002 | --- | --- | Yes |
+| APP-09 | TC-APP-003 | --- | --- | Yes |
+| APP-10 | TC-APP-004 | --- | --- | Yes |
+| PERF-01 | TC-POS-001, TC-APP-004 | --- | --- | Yes |
+| PERF-02 | TC-APP-002, TC-APP-003 | --- | --- | Yes |
+| PERF-03 | TC-APP-001 | --- | --- | Yes |
+| PERF-05 | TC-APP-004 | --- | --- | Yes |
 |  |  |  |  |  |
