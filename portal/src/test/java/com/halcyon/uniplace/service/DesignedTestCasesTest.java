@@ -7,8 +7,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -27,7 +32,12 @@ import org.springframework.boot.convert.DurationStyle;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import com.halcyon.uniplace.domain.Application;
+import com.halcyon.uniplace.domain.ApplicationState;
+import static com.halcyon.uniplace.domain.ApplicationState.ACCEPTED;
+import static com.halcyon.uniplace.domain.ApplicationState.INTERVIEW;
+import static com.halcyon.uniplace.domain.ApplicationState.OFFERED;
 import static com.halcyon.uniplace.domain.ApplicationState.REJECTED;
+import static com.halcyon.uniplace.domain.ApplicationState.SHORTLISTED;
 import static com.halcyon.uniplace.domain.ApplicationState.SUBMITTED;
 import static com.halcyon.uniplace.domain.ApplicationState.WITHDRAWN;
 import com.halcyon.uniplace.domain.Company;
@@ -44,13 +54,14 @@ import com.halcyon.uniplace.security.LoginAttemptService;
 import com.halcyon.uniplace.support.IntegrationTest;
 
 /**
- * White-box JUnit 5 tests for the designed test cases:
- * TC-USR-003, TC-USR-004, TC-USR-005, TC-POS-005, TC-POS-006, TC-POS-007,
- * TC-APP-005, TC-APP-006, TC-APP-007, TC-APP-008.
+ * White-box JUnit 5 tests for the designed test cases: TC-USR-003, TC-USR-004,
+ * TC-USR-005, TC-POS-005, TC-POS-006, TC-POS-007, TC-APP-005, TC-APP-006,
+ * TC-APP-007, TC-APP-008.
  *
- * Every expected value comes from the Requirements document, not from reading what the code does.
- * A test marked "DEFECT CANDIDATE" is written to FAIL if the Portal violates the requirement:
- * reproduce it on the running system, file the issue, then tag the test with @Disabled("#issue").
+ * Every expected value comes from the Requirements document, not from reading
+ * what the code does. A test marked "DEFECT CANDIDATE" is written to FAIL if
+ * the Portal violates the requirement: reproduce it on the running system, file
+ * the issue, then tag the test with @Disabled("#issue").
  *
  * Run: cd portal && ./mvnw test -Dtest=DesignedTestCasesTest
  */
@@ -59,12 +70,18 @@ class DesignedTestCasesTest extends IntegrationTest {
     static final String LETTER = "I am applying because this internship matches my studies in information systems "
             + "and my experience with databases in two course projects.";
 
-    @Autowired LoginAttemptService loginAttempts;
-    @Autowired AccessGuard guard;
-    @Autowired PostingService postingService;
-    @Autowired ApplicationService applicationService;
-    @Autowired AuditRepository audit;
-    @MockBean EngineClient engine;
+    @Autowired
+    LoginAttemptService loginAttempts;
+    @Autowired
+    AccessGuard guard;
+    @Autowired
+    PostingService postingService;
+    @Autowired
+    ApplicationService applicationService;
+    @Autowired
+    AuditRepository audit;
+    @MockBean
+    EngineClient engine;
 
     Company companyA;
     Company companyB;
@@ -100,7 +117,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-USR-003 (USR-03): 5 consecutive failed logins lock the account for 15 minutes
     // =====================================================================================
-
     private User account(String username) {
         return users.save(new User(username, "{noop}unused", Role.COORDINATOR, "Test User", username + "@test.qa"));
     }
@@ -153,7 +169,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // check is therefore on that configuration value (see note in the report: adjust the
     // test case wording to "configuration review").
     // =====================================================================================
-
     private static Duration configuredSessionTimeout() throws IOException {
         Properties props = new Properties();
         // src/test/resources/application.properties shadows the main one on the classpath, so read the main file.
@@ -180,7 +195,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-USR-005 (USR-05): access rules by role and ownership (AccessGuard)
     // =====================================================================================
-
     private Application applicationOf(Student s, Posting p) {
         return application(s, p, SUBMITTED, 70);
     }
@@ -230,7 +244,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-POS-005 (POS-01): seats between 1 and 20, boundary values 0, 1, 20, 21
     // =====================================================================================
-
     private PostingForm validForm() {
         PostingForm f = new PostingForm();
         f.setTitle("Data Intern");
@@ -271,7 +284,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-POS-006 (POS-02): the deadline is today or later
     // =====================================================================================
-
     @Test
     void TC_POS_006_deadlineYesterday_isRefused() {
         PostingForm f = validForm();
@@ -297,7 +309,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-POS-007 (POS-05): a recruiter edits only postings of their own company
     // =====================================================================================
-
     @Test
     void TC_POS_007_recruiterMayManageAPostingOfTheirOwnCompany() {
         guard.assertRecruiterOwns(recruiterA, postingA);
@@ -313,7 +324,6 @@ class DesignedTestCasesTest extends IntegrationTest {
     // =====================================================================================
     // TC-APP-005 (APP-03): one active application per posting; re-apply after WITHDRAWN or REJECTED
     // =====================================================================================
-
     @Test
     void TC_APP_005_activeApplicationForTheSamePosting_isRejected() {
         application(studentA, postingA, SUBMITTED, 70);
@@ -337,11 +347,121 @@ class DesignedTestCasesTest extends IntegrationTest {
         assertEquals(SUBMITTED, created.getState());
     }
 
-    /** DEFECT CANDIDATE: APP-03 allows a new application after REJECTED while the posting is OPEN. */
+    /**
+     * DEFECT CANDIDATE: APP-03 allows a new application after REJECTED while
+     * the posting is OPEN.
+     */
     @Test
     void TC_APP_005_afterRejected_theStudentMayApplyAgain() {
         application(studentA, postingA, REJECTED, 70);
         Application created = applicationService.submit(studentUserA, postingA.getId(), LETTER);
         assertEquals(SUBMITTED, created.getState());
     }
-}   
+
+    // =====================================================================================
+    // TC-APP-006 (APP-06): allowed and refused status transitions
+    // =====================================================================================
+    /**
+     * The allowed transitions exactly as written in APP-06 and INT-04
+     * (independent oracle).
+     */
+    private static Map<ApplicationState, Set<ApplicationState>> specTransitions() {
+        Map<ApplicationState, Set<ApplicationState>> m = new EnumMap<>(ApplicationState.class);
+        for (ApplicationState s : ApplicationState.values()) {
+            m.put(s, EnumSet.noneOf(ApplicationState.class));
+        }
+        m.get(SUBMITTED).addAll(EnumSet.of(SHORTLISTED, REJECTED, WITHDRAWN));
+        m.get(SHORTLISTED).addAll(EnumSet.of(INTERVIEW, REJECTED, WITHDRAWN));
+        m.get(INTERVIEW).addAll(EnumSet.of(OFFERED, REJECTED, WITHDRAWN, SHORTLISTED));
+        m.get(OFFERED).addAll(EnumSet.of(ACCEPTED, REJECTED, WITHDRAWN));
+        return m;
+    }
+
+    @Test
+    void TC_APP_006_everyPairOfStates_matchesTheSpecification() {
+        Map<ApplicationState, Set<ApplicationState>> spec = specTransitions();
+        for (ApplicationState from : ApplicationState.values()) {
+            for (ApplicationState to : ApplicationState.values()) {
+                assertEquals(spec.get(from).contains(to), ApplicationStateMachine.canMove(from, to),
+                        from + " -> " + to);
+            }
+        }
+    }
+
+    @ParameterizedTest(name = "{0} is final: no transition out of it")
+    @EnumSource(value = ApplicationState.class, names = {"ACCEPTED", "REJECTED", "WITHDRAWN"})
+    void TC_APP_006_finalStates_refuseEveryTransition_andKeepTheirState(ApplicationState finalState) {
+        Application a = application(studentA, postingA, finalState, 70);
+        for (ApplicationState to : ApplicationState.values()) {
+            assertThrows(BusinessRuleException.class, () -> applicationService.transition(a, to));
+            assertEquals(finalState, applications.findById(a.getId()).orElseThrow().getState());
+        }
+    }
+
+    @Test
+    void TC_APP_006_skippingAStep_isRefused_andTheStateIsUnchanged() {
+        Application a = application(studentA, postingA, SUBMITTED, 70);
+        assertThrows(BusinessRuleException.class, () -> applicationService.transition(a, ACCEPTED));
+        assertThrows(BusinessRuleException.class, () -> applicationService.transition(a, INTERVIEW));
+        assertEquals(SUBMITTED, applications.findById(a.getId()).orElseThrow().getState());
+    }
+
+    @Test
+    void TC_APP_006_permittedTransition_isApplied() {
+        Application a = application(studentA, postingA, SUBMITTED, 70);
+        applicationService.transition(a, SHORTLISTED);
+        assertEquals(SHORTLISTED, a.getState());
+    }
+    
+    // =====================================================================================
+    // TC-APP-007 (APP-07): shortlisting needs score >= threshold (default 60), or a justified override
+    // =====================================================================================
+
+    @Test
+    void TC_APP_007_scoreAboveThreshold_isShortlisted_withoutAnAuditEntry() {
+        Application a = application(studentA, postingA, SUBMITTED, 80);
+        Application result = applicationService.shortlist(recruiterA, a.getId(), null);
+        assertEquals(SHORTLISTED, result.getState());
+        assertEquals(0, audit.count());
+    }
+
+    /**
+     * DEFECT CANDIDATE: APP-07 says "at least the threshold", so a score equal
+     * to it needs no override.
+     */
+    @Test
+    void TC_APP_007_scoreEqualToThreshold_isShortlisted_withoutOverride() {
+        Application a = application(studentA, postingA, SUBMITTED, 60);
+        Application result = applicationService.shortlist(recruiterA, a.getId(), null);
+        assertEquals(SHORTLISTED, result.getState());
+    }
+
+    @Test
+    void TC_APP_007_scoreBelowThreshold_withoutJustification_isRefused() {
+        Application a = application(studentA, postingA, SUBMITTED, 59);
+        assertThrows(BusinessRuleException.class, () -> applicationService.shortlist(recruiterA, a.getId(), null));
+        assertThrows(BusinessRuleException.class, () -> applicationService.shortlist(recruiterA, a.getId(), "   "));
+        assertEquals(SUBMITTED, applications.findById(a.getId()).orElseThrow().getState());
+        assertEquals(0, audit.count());
+    }
+
+    @Test
+    void TC_APP_007_scoreBelowThreshold_withJustification_isShortlisted_andRecordedInTheAuditLog() {
+        Application a = application(studentA, postingA, SUBMITTED, 40);
+        Application result = applicationService.shortlist(recruiterA, a.getId(), "Strong portfolio of projects");
+
+        assertEquals(SHORTLISTED, result.getState());
+        assertEquals("Strong portfolio of projects", result.getOverrideJustification());
+        assertEquals(1, audit.count());
+        assertEquals("SHORTLIST_OVERRIDE", audit.findAll().get(0).getAction());
+    }
+
+    @Test
+    void TC_APP_007_aRecruiterOfAnotherCompany_cannotShortlistOrOverride() {
+        Application a = application(studentA, postingA, SUBMITTED, 40);
+        assertThrows(ForbiddenException.class,
+                () -> applicationService.shortlist(recruiterB, a.getId(), "Trying to override"));
+        assertEquals(SUBMITTED, applications.findById(a.getId()).orElseThrow().getState());
+    }
+
+}
