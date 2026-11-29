@@ -22,12 +22,12 @@ A spreadsheet `docs/test-cases.xlsx` may replace this file. At least 10 test cas
 | Requirement | Test cases | Automated tests | Issues found | Covered? |
 | --- | --- | --- | --- | --- |
 | USR-01 | TC-USR-001, TC-USR-002 | tests/performance/TC-USR-001 - Concurrent User Logins.jmx, tests/performance/TC-USR-002 - Login Spike Testing.jmx | --- | Yes |
-| TBD - Internship posting creation | TC-POS-001 | --- | --- | Pending verification |
+| POS-04 | TC-POS-001 | --- | --- | Pending verification |
 | POS-06 | TC-POS-002, TC-POS-003, TC-POS-004 | tests/performance/TC-POS-002 - User Searching for internships.jmx, tests/performance/TC-POS-003 - Stress Testing User Searching for internships.jmx, tests/performance/TC-POS-004 - Soak Testing User Searching for internships.jmx | --- | Yes |
-| TBD - Internship posting updates | TC-POS-005 | --- | --- | Pending verification |
 | APP-01 | TC-APP-001 | --- | --- | Yes |
 | APP-04 | TC-APP-002 | --- | --- | Yes |
 | APP-09 | TC-APP-003 | --- | --- | Yes |
+| APP-10 | TC-APP-004 | --- | --- | Pending verification |
 | PERF-02 | TC-APP-002, TC-APP-003 | --- | --- | Yes |
 | PERF-03 | TC-APP-001 | --- | --- | Yes |
 |  |  |  |  |  |
