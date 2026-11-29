@@ -490,7 +490,6 @@ class DesignedTestCasesTest extends IntegrationTest {
         assertThrows(BusinessRuleException.class, () -> applicationService.withdraw(studentUserA, a.getId()));
         assertEquals(ACCEPTED, applications.findById(a.getId()).orElseThrow().getState());
     }
-
     @Test
     void TC_APP_008_aStudentCannotWithdrawAnotherStudentsApplication() {
         Application other = application(studentB, postingB, SUBMITTED, 70);
