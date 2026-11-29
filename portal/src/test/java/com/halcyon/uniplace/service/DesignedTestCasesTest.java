@@ -464,4 +464,37 @@ class DesignedTestCasesTest extends IntegrationTest {
         assertEquals(SUBMITTED, applications.findById(a.getId()).orElseThrow().getState());
     }
 
+    // =====================================================================================
+    // TC-APP-008 (APP-08): withdraw an active application; never an ACCEPTED or WITHDRAWN one
+    // =====================================================================================
+
+    @ParameterizedTest(name = "an application that is {0} can be withdrawn")
+    @EnumSource(value = ApplicationState.class, names = {"SUBMITTED", "SHORTLISTED", "INTERVIEW", "OFFERED"})
+    void TC_APP_008_activeApplication_isWithdrawn(ApplicationState active) {
+        Application a = application(studentA, postingA, active, 70);
+        assertEquals(WITHDRAWN, applicationService.withdraw(studentUserA, a.getId()).getState());
+    }
+
+    /** DEFECT CANDIDATE: a withdrawn application is final (APP-06); withdrawing again must be refused. */
+    @Test
+    void TC_APP_008_alreadyWithdrawn_cannotBeWithdrawnAgain() {
+        Application a = application(studentA, postingA, WITHDRAWN, 70);
+        assertThrows(BusinessRuleException.class, () -> applicationService.withdraw(studentUserA, a.getId()));
+        assertEquals(WITHDRAWN, applications.findById(a.getId()).orElseThrow().getState());
+    }
+
+    /** DEFECT CANDIDATE: APP-08 "An ACCEPTED application cannot be withdrawn". */
+    @Test
+    void TC_APP_008_acceptedApplication_cannotBeWithdrawn_andStaysAccepted() {
+        Application a = application(studentA, postingA, ACCEPTED, 70);
+        assertThrows(BusinessRuleException.class, () -> applicationService.withdraw(studentUserA, a.getId()));
+        assertEquals(ACCEPTED, applications.findById(a.getId()).orElseThrow().getState());
+    }
+
+    @Test
+    void TC_APP_008_aStudentCannotWithdrawAnotherStudentsApplication() {
+        Application other = application(studentB, postingB, SUBMITTED, 70);
+        assertThrows(ForbiddenException.class, () -> applicationService.withdraw(studentUserA, other.getId()));
+        assertEquals(SUBMITTED, applications.findById(other.getId()).orElseThrow().getState());
+    }
 }
