@@ -25,7 +25,8 @@ A spreadsheet `docs/test-cases.xlsx` may replace this file. At least 10 test cas
 | POS-01 | TC-POS-001 | --- | --- | Yes |
 | POS-06 | TC-POS-002, TC-POS-003, TC-POS-004 | tests/performance/TC-POS-002 - User Searching for internships.jmx, tests/performance/TC-POS-003 - Stress Testing User Searching for internships.jmx, tests/performance/TC-POS-004 - Soak Testing User Searching for internships.jmx | --- | Yes |
 | APP-01 | TC-APP-001 | --- | --- | Yes |
-| APP-04 | TC-APP-002 | --- | --- | Yes |
+| APP-04 | TC-APP-002 | tests/performance/TC-APP-002 - Eligibility and Matching Performance Testing.jmx | --- | Partial |
+| PERF-02 | TC-APP-002, TC-APP-003 | tests/performance/TC-APP-002 - Eligibility and Matching Performance Testing.jmx | --- | Yes |
 | APP-06 | TC-APP-004 | --- | --- | Yes |
 | APP-09 | TC-APP-003 | --- | --- | Yes |
 | PERF-02 | TC-APP-002, TC-APP-003 | --- | --- | Yes |
