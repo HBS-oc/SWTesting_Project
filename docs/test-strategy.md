@@ -2,386 +2,124 @@
 
 Presented at M1 and kept up to date. The structure is yours; it must at least cover the points below.
 
-# UniPlace – Test Strategy
+## 1. Risks and scope
 
-**Course:** INFS4202 – Software Testing & Quality Assurance  
-**Project:** UniPlace  
-**Version:** 1.0  
-**Status:** Draft – update throughout the project 
-**Testing target:** UniPlace Portal and Matching & Compliance Engine
+### Risks
 
----
+The testing strategy prioritises areas where defects could have a significant impact on system functionality, security, or data integrity.
 
-## 1. Introduction
-
-### 1.1 Purpose
-
-This document defines the testing strategy for the UniPlace system. It explains how the team will identify, design, execute, and report tests to discover defects and evaluate whether the system meets its specified requirements.
-
-The strategy covers the selected functional modules, non-functional requirements, testing levels, techniques, tools, team responsibilities, and defect-management process.
-
-### 1.2 Testing objectives
-
-The main objectives are to:
-
-- Identify defects that prevent the system from meeting its specified requirements.
-- Verify the correctness of the Users and Access (USR), Postings (POS), and Applications (APP) modules.
-- Evaluate the integration between the Portal and the Matching & Compliance Engine.
-- Test the Engine independently through its API.
-- Assess non-functional characteristics such as performance, security, and reliability.
-- Automate tests at multiple testing levels.
-- Record reproducible defects in GitHub Issues.
-- Maintain traceability between requirements, test cases, test results, and reported defects.
-
-## 2. System overview
-
-UniPlace consists of the following main components:
-
-### 2.1 Portal
-
-The Portal is the main application through which Students, Recruiters, and Coordinators interact with the system.
-
-It manages:
-- User authentication and authorisation.
-- Student and company information.
-- Internship postings.
-- Applications and their statuses.
-- Business rules and database operations.
-- Communication with external services.
-
-The Portal is the primary white-box testing target because its source code is available.
-
-### 2.2 Matching & Compliance Engine
-
-The Engine is a separate Java application that communicates with the Portal through REST API requests.
-
-It performs operations such as:
-- Eligibility checks.
-- Candidate matching.
-- Candidate ranking.
-- Interview-slot validation.
-- Allowance calculations.
-
-The Engine is the primary black-box testing target because its source code is not provided. Its behaviour will be evaluated using the supplied OpenAPI contract and API responses.
-
-### 2.3 AI Assistant
-
-The AI Assistant provides functionality such as motivation-letter feedback and interview-question generation.
-
-Testing will examine its functional behaviour, reliability, security, and handling of invalid or malicious input.
-
-## 3. Testing scope
-
-### 3.1 In-scope modules
-
-The team has selected three primary functional modules.
-
-| Module | Description | Main testing focus |
+| Risk | Potential impact | Priority |
 |---|---|---|
-| USR – Users and Access | User accounts, login, sessions, and permissions | Authentication, account locking, session expiration, and role-based access |
-| POS – Postings | Internship posting creation and management | Posting validation, deadlines, available seats, and company ownership |
-| APP – Applications | Student applications and recruiter decisions | Application submission, duplicate prevention, status transitions, shortlisting, and withdrawal |
+| Authentication and account locking | Unauthorised access or legitimate users being unable to log in | High |
+| Session management | Users retaining access after their sessions should expire | High |
+| Role-based access control | Users accessing information or functions outside their permissions | High |
+| Posting validation | Invalid postings, deadlines, or seat quantities being accepted | High |
+| Company ownership validation | Recruiters modifying postings belonging to other companies | High |
+| Application processing | Duplicate applications or incorrect application statuses | High |
+| Shortlisting decisions | Candidates being incorrectly accepted or rejected based on eligibility thresholds | High |
+| Portal–Engine communication | Incorrect results or failures when the Engine is unavailable | Medium–High |
+| Performance and reliability | Slow responses or failures under concurrent usage | Medium–High |
+| AI Assistant security | Prompt injection or inappropriate handling of user-provided content | Medium–High |
 
-### 3.2 Non-functional testing
+### Scope
 
-Non-functional testing will examine requirements relating to:
+Testing will focus on the three selected functional modules: Users and Access (USR), Postings (POS), and Applications (APP).
 
-- Performance and response times.
-- Concurrent user activity.
-- Security and access control.
-- Reliability and error handling.
-- Data persistence and recovery.
-- AI Assistant security and reliability.
+The team will also consider relevant non-functional requirements, particularly performance, security, and reliability. The Portal will be examined through its source code, while the Matching & Compliance Engine will be tested through its API and its integration with the Portal.
 
-### 3.3 Out-of-scope areas
+The main objective is to identify defects that cause the system to behave differently from the supplied project requirements.
 
-The team will prioritise the three selected modules and their related requirements. Other functional areas may be examined where they affect these modules or their integration.
+## 2. Primary modules (three) and why
 
-Any additional testing outside the selected scope will be documented separately.
+The team selected the following three modules because they represent important parts of the UniPlace application workflow and contain business rules that require thorough testing.
 
-## 4. Risk assessment
-
-Testing priorities will be determined by the potential impact and likelihood of defects.
-
-| Risk area | Potential impact | Testing priority |
+| Module | Description | Reason for selection |
 |---|---|---|
-| Authentication and authorisation | Unauthorised users may access protected information | High |
-| Session management | Sessions may remain active longer than permitted | High |
-| Posting validation | Invalid postings may be published | High |
-| Application processing | Applications may be duplicated or processed incorrectly | High |
-| Application status transitions | Applications may enter invalid states | High |
-| Portal–Engine communication | Incorrect or unavailable Engine responses may affect Portal functionality | High |
-| Performance | Slow responses or failures under concurrent usage | Medium–High |
-| AI Assistant | Prompt injection or incorrect handling of provider failures | Medium–High |
+| **USR – Users and Access** | Handles user authentication, sessions, account management, and permissions. | Authentication and authorisation are essential for protecting user accounts and ensuring that Students, Recruiters, and Coordinators can only access permitted resources. |
+| **POS – Postings** | Handles the creation, validation, and management of internship postings. | Incorrect posting information, invalid deadlines, or incorrect seat limits could affect the availability and validity of internship opportunities. |
+| **APP – Applications** | Handles student applications and recruiter decisions throughout the application lifecycle. | Application processing involves several important business rules, including duplicate prevention, status transitions, shortlisting thresholds, and withdrawal restrictions. |
 
-High-priority areas will receive additional testing attention, including boundary cases, invalid inputs, and negative scenarios.
+These modules were selected because defects within them could directly affect the main functionality of UniPlace, compromise access permissions, or result in incorrect application processing.
 
-## 5. Testing levels
+## 3. Test levels, techniques and tools, and why
 
-The team will use multiple testing levels to evaluate individual components and the complete application.
+The team will use multiple testing levels and techniques to evaluate the system from individual methods to complete application workflows.
 
-### 5.1 Unit testing
+### Test levels
 
-Unit testing examines individual methods or components in isolation.
+| Test level | Application | Why it is used |
+|---|---|---|
+| **Unit testing** | Portal business logic and individual methods. | To verify that individual methods correctly implement specific requirements, such as account locking, validation rules, and application status changes. |
+| **Integration testing** | Interactions between Portal services, repositories, and the Engine. | To identify defects caused by components not communicating or exchanging information correctly. |
+| **API testing** | Matching & Compliance Engine REST endpoints. | To verify that the Engine accepts valid requests, rejects invalid inputs, and returns responses that follow the OpenAPI contract. |
+| **System testing** | Complete UniPlace workflows through the application. | To evaluate whether the system behaves correctly from the user's perspective. |
 
-It will primarily be used to test Portal business logic, including:
-- Login failure handling.
-- Session expiration calculations.
-- Role and ownership validation.
-- Posting validation.
-- Application status transitions.
-- Application eligibility rules.
+### Testing techniques
 
-**Tools:** JUnit 5 and Mockito.
+| Technique | Testing approach | Why it is used |
+|---|---|---|
+| **White-box testing** | Examine the Portal's internal code, methods, conditions, and execution paths. | To identify implementation errors and verify that important code paths behave correctly. |
+| **Black-box testing** | Test the Engine API and application behaviour without relying on internal implementation details. | To verify externally observable behaviour against the requirements and API contract. |
+| **Boundary-value analysis** | Test values at, below, and above defined limits. | To identify errors around limits, such as five failed login attempts or permitted posting seat quantities. |
+| **Equivalence partitioning** | Divide inputs into valid and invalid groups and select representative values. | To reduce unnecessary test cases while checking different categories of input. |
+| **State-transition testing** | Test permitted and prohibited changes between application states. | To verify that applications cannot enter invalid states or perform prohibited actions. |
+| **Negative testing** | Provide invalid inputs or attempt unauthorised actions. | To ensure the system handles incorrect requests safely and prevents prohibited operations. |
 
-### 5.2 Integration testing
+### Testing tools
 
-Integration testing examines whether different components work correctly together.
+| Tool | Purpose | Why it is used |
+|---|---|---|
+| **JUnit 5** | Automated Java tests. | Supports repeatable execution of test cases and verification of expected results. |
+| **Mockito** | Mocking dependencies. | Allows selected components to be tested without relying on every external dependency. |
+| **Maven Wrapper** | Build and execute Portal tests. | Provides a consistent way to run the project's automated tests. |
+| **JaCoCo** | Code coverage measurement. | Helps identify which parts of the Portal code are exercised by automated tests. |
+| **Postman / curl** | Engine API testing. | Allows direct submission of API requests and inspection of responses. |
+| **Git and GitHub** | Version control and collaboration. | Tracks code changes, test implementation, and reported defects. |
+| **GitHub Actions** | Automated test execution. | Runs the available test workflow when changes are pushed to the repository. |
 
-Testing will include:
-- Portal services communicating with repositories.
-- Portal workflows involving multiple services.
-- Portal communication with the Engine.
-- Handling Engine errors and unavailable responses.
-- Application processing involving related system components.
+## 4. Team organisation and Git workflow
 
-### 5.3 API testing
+### Team organisation
 
-API testing will evaluate the Engine independently through its REST endpoints.
+The team will divide testing responsibilities to ensure that test design, implementation, execution, and defect reporting are distributed.
 
-The supplied `engine/openapi.yaml` file will be treated as the authoritative API contract.
-
-Testing will examine:
-- Valid requests and responses.
-- Invalid or incomplete input.
-- Boundary values.
-- HTTP status codes.
-- Response structures.
-- Error handling.
-
-**Tools:** Postman and curl.
-
-### 5.4 System testing
-
-System testing will evaluate complete user workflows through the running application.
-
-Examples include:
-- Logging in using different roles.
-- Creating and publishing internship postings.
-- Submitting applications.
-- Processing application decisions.
-- Attempting unauthorised access.
-- Evaluating performance under concurrent usage.
-
-## 6. Testing techniques
-
-The team will use both white-box and black-box testing techniques.
-
-### 6.1 White-box testing
-
-White-box testing examines the internal implementation and code structure.
-
-It will primarily be applied to the Portal because its source code is available.
-
-Techniques include:
-- Statement and branch coverage.
-- Boundary-value analysis.
-- Condition testing.
-- State-transition testing.
-- Exception and error-path testing.
-
-### 6.2 Black-box testing
-
-Black-box testing evaluates system behaviour without relying on internal implementation details.
-
-It will primarily be applied to the Engine API and complete Portal workflows.
-
-Techniques include:
-- Equivalence partitioning.
-- Boundary-value analysis.
-- Decision-table testing.
-- State-transition testing.
-- Negative testing.
-- Input validation testing.
-
-### 6.3 Technique selection
-
-The technique will be selected according to the requirement being tested.
-
-For example, account locking after five failed login attempts is suitable for boundary-value testing, while application status changes are suitable for state-transition testing.
-
-## 7. Test environment and tools
-
-Testing will be performed locally using the supplied UniPlace project environment.
-
-| Component | Tool / technology |
+| Responsibility | Assigned member |
 |---|---|
-| Programming language | Java 17 |
-| Application framework | Spring Boot 3 |
-| Unit testing | JUnit 5 |
-| Mocking | Mockito |
-| Build and execution | Maven Wrapper |
-| Code coverage | JaCoCo |
-| API testing | Postman / curl |
-| Browser testing | Chrome / Firefox |
-| Version control | Git |
-| Repository and issue tracking | GitHub |
-| AI evaluation | Simulated provider or configured AI provider |
+| Test strategy and coordination | All Members |
+| USR module testing | Yyan |
+| POS module testing | Yyan |
+| APP module testing | Yyan |
+| Engine API and integration testing | Hamad |
+| Defect reproduction and reporting | All team members |
 
-### 7.1 Application environment
+All members are responsible for reviewing test cases, verifying results, reproducing suspected defects, and maintaining supporting evidence.
 
-- Portal: `http://127.0.0.1:8080`
-- Engine: `http://127.0.0.1:8081`
-- Engine health endpoint: `/api/v1/health`
+### Git workflow
 
-### 7.2 Test execution commands
+The team will use GitHub as the central repository for source code, automated tests, documentation, and defect tracking.
 
-Portal tests will be executed from the `portal` directory.
+The planned workflow is:
 
-Windows:
+1. Each member works on an assigned testing task.
+2. Changes are developed in separate branches where appropriate.
+3. Members commit their changes using descriptive commit messages.
+4. Changes are reviewed before being merged into the main branch.
+5. GitHub Issues are used to report and track confirmed defects.
+6. GitHub Actions is used to execute the available automated test workflow on pushes.
+7. The final project version is identified using the required `final` repository tag.
 
-```bash
-mvnw.cmd test
-```
+The team will also ensure that API keys and the `portal/data` directory are not committed to the repository.
 
-macOS / Linux:
+## 5. Changes along the way (date, what changed, why)
 
-```bash
-./mvnw test
-```
+The testing strategy may change throughout the project as the team discovers defects, identifies missing test coverage, or receives feedback.
 
-The team will review the test execution reports and JaCoCo coverage reports generated by the project.
+Any significant change will be documented below, including its date and reason.
 
-## 8. Team roles and responsibilities
-
-The team will divide responsibilities to ensure that test design, implementation, execution, and defect reporting are distributed.
-
-| Role | Responsibility | Assigned member |
+| Date | What changed | Why it changed |
 |---|---|---|
-| Test lead | Maintain the strategy, coordinate testing activities, and monitor progress | To be assigned |
-| Portal test owner | Design and implement Portal tests | To be assigned |
-| Engine / integration test owner | Perform Engine API and integration testing | To be assigned |
-| All members | Review test cases, execute tests, reproduce defects, and maintain evidence | All team members |
+| To be updated | Initial selection of USR, POS, and APP as the primary testing modules. | To establish the main functional areas for the team's testing activities. |
+| To be updated | Additional test cases or testing techniques introduced. | To address uncovered requirements or risks identified during test design and execution. |
+| To be updated | Changes to testing priorities or test levels. | To respond to discovered defects, test results, or gaps in coverage. |
 
-Each member must maintain a record of their contributions through Git commits, test cases, and reported issues.
-
-## 9. Git workflow and collaboration
-
-GitHub will be used for version control, collaboration, and defect tracking.
-
-The team will follow these practices:
-
-1. Maintain the original vendor import as the project baseline.
-2. Create branches for individual testing tasks or changes.
-3. Use descriptive commit messages.
-4. Review changes before merging them into the main branch.
-5. Track defects using GitHub Issues.
-6. Use GitHub Actions to execute the available test workflow on pushes.
-7. Keep API keys and the `portal/data` directory out of the repository.
-8. Maintain the final project version using the required `final` repository tag.
-
-## 10. Defect management
-
-Any suspected defect must be reproduced before it is reported.
-
-Defects will be documented through GitHub Issues using the supplied defect-report template.
-
-Each report should contain:
-
-- Defect title and description.
-- Related requirement ID.
-- Steps to reproduce.
-- Expected result.
-- Actual result.
-- Severity and priority.
-- Supporting evidence.
-- Defect category.
-- Assigned team member.
-
-Defects will be categorised according to their impact and assigned an appropriate severity and priority.
-
-The team will also investigate whether multiple failures share a common root cause.
-
-## 11. AI-assisted testing and AI Assistant evaluation
-
-AI tools may be used to support test design, test-data generation, code understanding, and documentation.
-
-However, generated outputs must be reviewed and verified against the project requirements and actual system behaviour.
-
-Every meaningful AI-assisted artefact retained by the team must be recorded in:
-
-`docs/ai-usage-log.md`
-
-The AI Assistant itself will be tested for:
-- Correct motivation-letter feedback.
-- Appropriate interview-question generation.
-- Protection against prompt injection.
-- Proper handling of invalid responses.
-- Provider timeout and failure handling.
-- Consistency of repeated evaluations.
-- Protection of sensitive information and secrets.
-
-Where repeated experiments are performed, the team will record the provider, model, test input, and observed results.
-
-## 12. Test execution and reporting
-
-Testing will be performed progressively throughout the project.
-
-The general execution process will be:
-
-1. Review the relevant requirements.
-2. Design test cases and identify expected results.
-3. Review test cases against the requirements.
-4. Prepare the required test data and environment.
-5. Execute automated and manual tests.
-6. Record actual results and execution status.
-7. Reproduce suspected defects.
-8. Create GitHub Issues for confirmed defects.
-9. Re-run relevant tests after changes.
-10. Update test documentation and report the results.
-
-Test cases will be maintained in `docs/test-cases.md` or the team's test-case spreadsheet.
-
-Each test case must be traceable to at least one requirement ID.
-
-Execution results must distinguish between **Not Run, Pass, Fail, and Blocked**. A test must not be marked as passed unless its actual result satisfies the expected result.
-
-## 13. Entry and exit criteria
-
-### 13.1 Entry criteria
-
-Testing may begin when:
-- The relevant requirements have been reviewed.
-- The application and required dependencies are available.
-- The test environment is configured.
-- Required test data and accounts are available.
-- Test cases have been designed and reviewed.
-
-### 13.2 Exit criteria
-
-Testing will be considered complete when:
-- The planned test cases have been executed or their blocked status has been explained.
-- Actual results have been recorded.
-- Automated testing is demonstrated at two or more testing levels.
-- Engine API testing has been performed.
-- Relevant test evidence has been collected.
-- Reproducible defects have been documented in GitHub Issues.
-- Remaining risks and untested areas have been identified.
-- The test results are ready to be included in the final report.
-
-## 14. Strategy review and updates
-
-This strategy will be reviewed throughout the project.
-
-Changes may be required when:
-- New defects reveal additional areas of risk.
-- Test execution identifies gaps in coverage.
-- Requirements are clarified.
-- Testing tools or environments change.
-- The team receives feedback from the instructor.
-
-Each significant change should be recorded with its date, description, and reason.
-
----
-
-**Document maintenance:** All team members are responsible for keeping this strategy aligned with the testing activities actually performed. Replace placeholders with confirmed team information and update planned activities when the team's approach changes.
+Further changes will be recorded as the project progresses. Only changes that actually occur should be added to this table.
