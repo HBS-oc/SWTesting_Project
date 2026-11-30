@@ -15,6 +15,7 @@ One entry per meaningful use.
 | 30/11/2026 | Hamad | ChatGPT GPT-6.2 | Candidate ranking testing | Requested assistance generating 200 candidates dynamically in JMeter and validating ranking responses | Groovy script for candidate generation and JSR223 assertions | Configured the generated payload for 200 candidates and 10 available seats | --- |
 | 30/11/2026 | Hamad | ChatGPT GPT-6.2 | User creation stress testing | Requested assistance configuring multiple thread groups and generating unique user accounts | Thread group configuration and dynamic user creation parameters | Corrected the CSRF parameter and adjusted thread group settings | --- |
 | 30/11/2026 | Hamad | ChatGPT GPT-6.2 | Candidate ranking soak testing | Requested assistance adapting the existing ranking performance test into a soak test | Thread group configuration and reuse of existing ranking requests and assertions | Reduced the testing duration from 60 minutes to 30 minutes | --- |
+| 30/11/2026 | Hamad | ChatGPT GPT-6.2 | Tracking changes throughout testing | Requested assistance keeping track of changes made to test cases and JMeter configurations throughout the testing process | Summary of changes and reasons behind them | Reviewed and documented relevant changes in the test strategy | --- |
 
 ## Reflection
 AI was used throughout the process and it assisted in creating test designs based on the test cases I have given it
