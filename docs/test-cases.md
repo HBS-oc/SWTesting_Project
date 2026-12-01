@@ -15,7 +15,9 @@ A spreadsheet `docs/test-cases.xlsx` may replace this file. At least 10 test cas
 | TC-APP-005 | APP-03 | APP | Unit | White-box - Condition testing | Application service and application repository are available; repository is mocked | Call the duplicate-application validation method when an active application exists and when none exists | Same student and posting with an existing active application; same student and posting without one | Existing active applications are detected and rejected; a new application is permitted when no active duplicate exists | --- | Executed | JUnit 5 | --- |
 | TC-APP-006 | APP-06 | APP | Unit | White-box - State transition testing | Application status service is available | Call the status transition validation method with permitted and prohibited status changes | Valid and invalid application status transitions | Valid transitions are accepted; invalid transitions are rejected without changing the application status | --- | Executed | JUnit 5 | --- |
 | TC-APP-007 | APP-07 | APP | Unit | White-box - Branch testing | Shortlisting service is available; threshold configuration and audit repository are mocked | Test shortlisting above and below the configured threshold, including an authorized override | Score above threshold; score below threshold; authorized override | Above-threshold applications can be shortlisted; below-threshold applications require an authorized override, which is recorded in the audit log | --- | Executed | JUnit 5 | --- |
-| TC-APP-008 | APP-08 | APP | Unit | White-box - State transition testing | Application withdrawal service is available | Call the withdrawal method for an active application, an already withdrawn application, and an accepted application | Active application; withdrawn application; accepted application | Active application changes to WITHDRAWN; an already withdrawn application cannot be withdrawn again; an ACCEPTED application cannot be withdrawn | --- | Executed | JUnit 5 | --- |
+| TC-APP-008 | APP-08 | APP | Unit | White-box - State transition testing | Application withdrawal service and application repository are available | Call the withdrawal method for an active application and inspect its resulting status | Application with status `SUBMITTED` | Application status changes to `WITHDRAWN` successfully | --- | Not executed | JUnit 5 | --- |
+| TC-APP-009 | APP-08 | APP | Unit | White-box - State transition testing | Application withdrawal service and application repository are available | Call the withdrawal method for an application that is already withdrawn and verify its status remains unchanged | Application with status `WITHDRAWN` | Withdrawal is rejected; application remains `WITHDRAWN` | --- | Not executed | JUnit 5 | WITHDRAWN application can be withdrawn again |
+| TC-APP-010 | APP-08 | APP | Unit | White-box - State transition testing | Application withdrawal service and application repository are available | Call the withdrawal method for an accepted application and verify its status remains unchanged | Application with status `ACCEPTED` | Withdrawal is rejected; application remains `ACCEPTED` | --- | Not executed | JUnit 5 | ACCEPTED application can be withdrawn |
 
 ## Requirement to Test Traceability Matrix
 
@@ -30,4 +32,15 @@ A spreadsheet `docs/test-cases.xlsx` may replace this file. At least 10 test cas
 | APP-03 | TC-APP-005 | JUnit 5 | Student cannot re-apply to an open posting after a REJECTED application | Yes |
 | APP-06 | TC-APP-006 | JUnit 5 | --- | Yes |
 | APP-07 | TC-APP-007 | JUnit 5 | Score equal to the shortlist threshold is refused without an override | Yes |
-| APP-08 | TC-APP-008 | JUnit 5 | ACCEPTED application can be withdrawn; WITHDRAWN application can be withdrawn again | Yes |
+| APP-08 | TC-APP-008, TC-APP-009, TC-APP-010 | JUnit 5 | ACCEPTED application can be withdrawn; WITHDRAWN application can be withdrawn again | Yes |
+
+## Test Case Purpose
+
+- **TC-APP-008:** Verifies that an active application can be withdrawn successfully.
+- **TC-APP-009:** Verifies that an application already in the `WITHDRAWN` state cannot be withdrawn again.
+- **TC-APP-010:** Verifies that an application in the `ACCEPTED` state cannot be withdrawn.
+
+## Defect Report References
+
+- **TC-APP-009:** WITHDRAWN application can be withdrawn again.
+- **TC-APP-010:** ACCEPTED application can be withdrawn.
