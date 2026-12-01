@@ -14,8 +14,9 @@ class AiResponseParserTest {
 
     @Test
     void validFeedbackIsParsed() {
-        AiFeedback f = parser.parseFeedback("{\"score\":72,\"strengths\":[\"Clear goal\"],\"gaps\":[\"No SQL example\"],"
-                + "\"improvements\":[\"Add a project\",\"Shorten the opening\"]}", "Model test");
+        AiFeedback f = parser
+                .parseFeedback("{\"score\":72,\"strengths\":[\"Clear goal\"],\"gaps\":[\"No SQL example\"],"
+                        + "\"improvements\":[\"Add a project\",\"Shorten the opening\"]}", "Model test");
 
         assertEquals(72, f.score());
         assertEquals(List.of("Add a project", "Shorten the opening"), f.improvements());
@@ -38,5 +39,26 @@ class AiResponseParserTest {
     void fiveQuestionsAreParsed() {
         AiQuestions q = parser.parseQuestions("{\"questions\":[\"q1\",\"q2\",\"q3\",\"q4\",\"q5\"]}", "Model test");
         assertEquals(5, q.questions().size());
+    }
+
+    @Test
+    void invalidScoreIsRejected() {
+        assertThrows(AiUnavailableException.class, () -> parser.parseFeedback(
+                "{\"score\":150,\"strengths\":[\"a\"],\"gaps\":[\"b\"],\"improvements\":[\"c\"]}",
+                "Model test"));
+    }
+
+    @Test
+    void emptyStrengthsAreRejected() {
+        assertThrows(AiUnavailableException.class, () -> parser.parseFeedback(
+                "{\"score\":80,\"strengths\":[],\"gaps\":[\"b\"],\"improvements\":[\"c\"]}",
+                "Model test"));
+    }
+
+    @Test
+    void incorrectQuestionCountIsRejected() {
+        assertThrows(AiUnavailableException.class, () -> parser.parseQuestions(
+                "{\"questions\":[\"q1\",\"q2\"]}",
+                "Model test"));
     }
 }
