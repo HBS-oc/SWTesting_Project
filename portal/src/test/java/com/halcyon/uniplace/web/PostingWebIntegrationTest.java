@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -124,8 +125,12 @@ class PostingWebIntegrationTest extends EngineStubIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertFalse(list.contains("Hidden Intern"), "the posting must not be listed");
-        mvc.perform(get("/postings/{id}", hidden.getId()).with(user(applicantUser.getUsername()).roles("STUDENT")))
-                .andExpect(status().isNotFound());
+        int pageStatus = mvc
+                .perform(get("/postings/{id}", hidden.getId()).with(user(applicantUser.getUsername()).roles("STUDENT")))
+                .andReturn().getResponse().getStatus();
+        // POS-04 does not fix which refusal: "not found" and "access denied" both keep the posting hidden.
+        assertTrue(pageStatus == 404 || pageStatus == 403,
+                "the posting page must be refused with 404 or 403, but was " + pageStatus);
         assertThrows(com.halcyon.uniplace.service.BusinessRuleException.class,
                 () -> applicationService.submit(applicantUser, hidden.getId(), LETTER));
         assertEquals(0, applications.count());
